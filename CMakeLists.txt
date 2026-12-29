@@ -120,6 +120,8 @@ file(GLOB_RECURSE LUA_SOURCE_FILES CONFIGURE_DEPENDS
     "${lua_SOURCE_DIR}/*.c"
 )
 
+list(FILTER LUA_SOURCE_FILES EXCLUDE REGEX "/(onelua|lua|luac)\\.c$")
+
 add_library(lua_tgt STATIC
     ${LUA_SOURCE_FILES}
 )
