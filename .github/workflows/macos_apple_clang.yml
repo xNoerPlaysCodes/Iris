@@ -1,0 +1,22 @@
+name: Compile — macOS (Apple Clang)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: xcode-27
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: brew install glew glfw
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DIRIS_WINDOW_BACKEND=GLFW -DIRIS_RENDERER_BACKEND=OpenGL
+
+      - name: Build
+        run: cmake --build build --parallel
