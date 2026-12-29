@@ -152,6 +152,8 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_compile_definitions(${PROJECT_NAME} PRIVATE Iris_Debug)
 endif()
 
+target_compile_options(${PROJECT_NAME} PRIVATE -Wno-error=changes-meaning)
+
 target_include_directories(${PROJECT_NAME}
     PUBLIC 
         include
