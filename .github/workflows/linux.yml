@@ -16,7 +16,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y cmake g++ libglew-dev libwayland-bin libwayland-dev libxkbcommon-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev libxfixes-dev libxrender-dev libxau-dev libxdmcp-dev
 
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DIRIS_WINDOW_BACKEND=GLFW -DIRIS_RENDERER_BACKEND=OpenGL
 
       - name: Build
         run: cmake --build build --parallel
