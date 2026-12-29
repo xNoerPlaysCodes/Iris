@@ -25,15 +25,26 @@ namespace iris::util {
         double min();
         double hr();
         enum class unit_flag_t : uint8_t {
-            us   = 0b10000000,
-            ms   = 0b01000000,
-            sec  = 0b00100000,
-            min  = 0b00010000,
-            hr   = 0b00001000,
-            day  = 0b00000100,
-            all  = 0b11111100,
+            us   = 1 << 0,
+            ms   = 1 << 1,
+            sec  = 1 << 2,
+            min  = 1 << 3,
+            hr   = 1 << 4,
+            day  = 1 << 5,
+            all  = us | ms | sec | min | hr | day,
         };
-        std::string to_str(unit_flag_t flags = unit_flag_t::all);
+        [[nodiscard]] std::string to_str(unit_flag_t flags = unit_flag_t::all);
+    };
+    
+    template<auto OnConstruct, auto OnDestruct>
+    struct scoped_action {
+        constexpr scoped_action() noexcept {
+            OnConstruct();
+        }
+
+        constexpr ~scoped_action() noexcept {
+            OnDestruct();
+        }
     };
 
     void wait_for(double seconds) noexcept;

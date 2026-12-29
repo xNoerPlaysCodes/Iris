@@ -1,8 +1,8 @@
-#include "spdlog/spdlog.h"
+#include "error.hpp"
 #include <dbglog.hpp>
 
 namespace iris::internal {
-    void debug_log(const std::string &message) noexcept {
-        spdlog::debug("{}", message);
+    void assertion_fail_log(std::string_view message) noexcept {
+        iris::error(error_code::assertion_failure, fmt::format("{}", message));
     }
 }

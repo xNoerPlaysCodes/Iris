@@ -29,25 +29,25 @@ namespace iris {
     private:
         u32 gl_id = invalid;
     public:
-        constexpr u32& operator()() noexcept {
+        [[nodiscard]] constexpr u32& operator()() noexcept {
             return this->gl_id;
         }
 
-        constexpr u32 view() const noexcept {
+        [[nodiscard]] constexpr u32 view() const noexcept {
             return this->gl_id;
         }
 
-        constexpr texture& operator=(u32 val) noexcept {
+        [[nodiscard]] constexpr texture& operator=(u32 val) noexcept {
             this->gl_id = val;
             return *this;
         }
 
-        constexpr bool is_valid() const noexcept {
+        [[nodiscard]] constexpr bool valid() const noexcept {
             return this->gl_id != 0;
         }
 
-        constexpr texture() = default;
-        constexpr texture(u32 val) : gl_id(val) {}
+        constexpr texture() noexcept = default;
+        constexpr texture(u32 val) noexcept : gl_id(val) {}
         constexpr ~texture() = default;
     };
 
@@ -83,11 +83,18 @@ namespace iris {
         std::unordered_map<std::string, image> registered_images;
         config config;
 
+        /// @brief Load image from given data
+        /// @note Internal, performs no runtime checks
         void intl_load_image(const std::vector<u8> &data, const std::string &key) noexcept;
     public:
+        /// @brief Load image from provided path, and register it with key
         void load_image(const std::filesystem::path &path, const std::string &key) noexcept;
+
+        /// @brief Load image from provided data, and register it with key
         void load_image(const std::vector<u8> &data, const std::string &key) noexcept;
-        std::optional<std::reference_wrapper<image>> image(const std::string &key) noexcept;
+
+        /// @brief Return optional reference to image with provided key if exists
+        [[nodiscard]] std::optional<std::reference_wrapper<image>> image(const std::string &key) noexcept;
 
         asset_manager(struct config config = {}) noexcept;
         ~asset_manager();

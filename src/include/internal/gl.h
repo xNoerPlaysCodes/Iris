@@ -9,5 +9,5 @@
 #endif
 
 namespace iris::gl {
-    void gl_init() noexcept;
+    void init() noexcept;
 }

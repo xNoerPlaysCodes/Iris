@@ -11,7 +11,7 @@
 #include <spdlog/sinks/android_sink.h>
 
 namespace iris::gl {
-    void gl_init() noexcept {}
+    void init() noexcept {}
 }
 
 extern android_app *g_android_app;
@@ -63,5 +63,9 @@ namespace iris::native {
         } else {
             return { ANativeWindow_getWidth(window), ANativeWindow_getHeight(window) };
         }
+    }
+
+    std::string_view pretty_name() noexcept {
+        return "Android";
     }
 }

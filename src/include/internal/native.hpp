@@ -13,4 +13,5 @@ namespace iris::native {
     [[nodiscard]] std::string device_name() noexcept;
     [[nodiscard]] std::string processor_name() noexcept;
     [[nodiscard]] glm::ivec2 screen_resolution() noexcept;
+    [[nodiscard]] std::string_view pretty_name() noexcept;
 }

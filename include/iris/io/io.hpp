@@ -1,7 +1,7 @@
 #pragma once
 
-#include "nutils/types.hpp"
 #include <cstddef>
+#include <nutils/types.hpp>
 
 namespace iris::io {
     enum class key : u32 {
@@ -114,15 +114,15 @@ namespace iris::io {
         bool now = false;
         bool previous = false;
 
-        constexpr bool down() const noexcept {
+        [[nodiscard]] constexpr bool down() const noexcept {
             return this->now;
         }
 
-        constexpr bool press() const noexcept {
+        [[nodiscard]] constexpr bool press() const noexcept {
             return !this->now && this->previous;
         }
 
-        constexpr bool released() const noexcept {
+        [[nodiscard]] constexpr bool released() const noexcept {
             return !this->now;
         }
 

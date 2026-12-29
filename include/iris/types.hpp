@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../nutils/types.hpp"
+#include "nutils/types.hpp"
 #include "glm/detail/qualifier.hpp"
 
 namespace iris {

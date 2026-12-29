@@ -1,4 +1,3 @@
-#include "spdlog/spdlog.h"
 #include <thread>
 #include <utilities.hpp>
 
@@ -93,7 +92,7 @@ namespace iris::util {
         return result.empty() ? "0us" : result;
     }
 
-    // -- AI --
+    // WARNING: Begin AI Code
     void wait_for(double target_seconds) noexcept {
         using clock = std::chrono::steady_clock;
         using duration = clock::duration;
@@ -124,5 +123,5 @@ namespace iris::util {
 
         last_overshoot = std::clamp(elapsed - target_seconds, 0., 0.01);
     }
-    // -- -- --
+    // WARNING: End AI Code
 }

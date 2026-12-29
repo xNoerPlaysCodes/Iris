@@ -63,7 +63,7 @@ namespace {
 }
 
 namespace iris::gl {
-    void gl_init() noexcept {
+    void init() noexcept {
         glewExperimental = true;
         if (GLenum err = glewInit(); err != GLEW_OK) {
             iris::crash(
@@ -134,5 +134,9 @@ namespace iris::native {
             GetSystemMetrics(SM_CXSCREEN),
             GetSystemMetrics(SM_CYSCREEN)
         };
+    }
+
+    std::string_view pretty_name() noexcept {
+        return "Windows";
     }
 }

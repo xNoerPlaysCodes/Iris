@@ -1,6 +1,6 @@
 #pragma once
 
-#define NAssert_Log ::iris::internal::debug_log
+#define NAssert_Log ::iris::internal::assertion_fail_log
 #define NAssert_Terminate ::iris::native::terminate
 
 #include <dbglog.hpp>

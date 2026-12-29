@@ -27,3 +27,43 @@
 #if defined(Iris_Platform_Android)
 #define Iris_Platform_Mobile
 #endif
+
+namespace iris::platform {
+    inline constexpr bool windows = 
+    #ifdef Iris_Platform_Windows
+        true;
+    #else
+        false;
+    #endif
+
+    inline constexpr bool linux =
+    #ifdef Iris_Platform_Linux
+        true;
+    #else
+        false;
+    #endif
+
+    inline constexpr bool darwin =
+    #ifdef Iris_Platform_Darwin
+        true;
+    #else
+        false;
+    #endif
+
+    inline constexpr bool android =
+    #ifdef Iris_Platform_Android
+        true;
+    #else
+        false;
+    #endif
+
+    inline constexpr bool web =
+    #ifdef Iris_Platform_Web
+        true;
+    #else
+        false;
+    #endif
+
+    inline constexpr bool desktop = windows || linux || darwin;
+    inline constexpr bool mobile = android;
+}

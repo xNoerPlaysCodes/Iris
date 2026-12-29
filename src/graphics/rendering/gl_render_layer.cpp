@@ -2,7 +2,6 @@
 #include "error.hpp"
 #include "spdlog/spdlog.h"
 #include "state.hpp"
-#include "bitutil.hpp"
 
 #include <cstddef>
 #include <gl.h>
@@ -77,6 +76,7 @@ namespace iris::gl {
 
         return str;
     }
+
     u32 compile_shader(std::string shader_version_string, std::string_view v, std::string_view f) noexcept {
         std::string vertex = v.data();
         vertex = replace_all(vertex, "//iris_replace_glsl_version", shader_version_string);
@@ -130,7 +130,9 @@ namespace iris::gl {
 
 
     void init(const init_config &cfg) noexcept {
-        gl::gl_init(); // glewInit() basically
+        // Load OpenGL functions
+        // NOTE: Platform implemented
+        gl::init();
         glViewport(
             static_cast<i32>(cfg.viewport_offset.x),
             static_cast<i32>(cfg.viewport_offset.y),
@@ -141,13 +143,13 @@ namespace iris::gl {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        i32 units = g_state.gl_state.max_texture_units;
-        glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &units);
-        g_state.gl_state.max_texture_units = std::min(units, 32);
+        u32 units = g_state.gl_state.max_texture_units;
+        i32 proxy_i32;
+        glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &proxy_i32);
+        units = proxy_i32;
+        g_state.gl_state.max_texture_units = std::min(units, 32u);
 
-        for (i32 i = 0; i < g_state.gl_state.max_texture_units; ++i) {
-            bitutil::setr(i, g_state.gl_state.texture_unit_freelist);
-        }
+        g_state.gl_state.texture_unit_freelist = std::numeric_limits<u32>::max();
 
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(std::to_underlying(cfg.depth_func));
@@ -155,24 +157,24 @@ namespace iris::gl {
         spdlog::info("OpenGL initialized on \"{}\"", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
         spdlog::debug("GL_MAX_TEXTURE_IMAGE_UNITS: {} (hardware {})", g_state.gl_state.max_texture_units, units);
 
-#ifdef Iris_Platform_Desktop
-        i32 flags;
-        glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+        if constexpr (platform::desktop) {
+            i32 flags;
+            glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
 
-        if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
-            glEnable(GL_DEBUG_OUTPUT);
-            glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-            glDebugMessageControl(
-                GL_DONT_CARE,  // source
-                GL_DONT_CARE,  // type
-                GL_DEBUG_SEVERITY_LOW,  // severity to filter
-                0,             // count of ids to filter
-                nullptr,       // ids array
-                GL_TRUE       // GL_TRUE to enable, GL_FALSE to disable
-            );
-            glDebugMessageCallback(callback::gl_debug, nullptr);
+            if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
+                glEnable(GL_DEBUG_OUTPUT);
+                glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+                glDebugMessageControl(
+                    GL_DONT_CARE,  // source
+                    GL_DONT_CARE,  // type
+                    GL_DEBUG_SEVERITY_LOW,  // severity to filter
+                    0,             // count of ids to filter
+                    nullptr,       // ids array
+                    GL_TRUE       // GL_TRUE to enable, GL_FALSE to disable
+                );
+                glDebugMessageCallback(callback::gl_debug, nullptr);
+            }
         }
-#endif
     }
 
     void check_error(i32 n) noexcept {
@@ -183,16 +185,15 @@ namespace iris::gl {
         }
     }
 
-
     shader::shader(u32 gl_program) noexcept
         : gl_program(gl_program)
     {}
 
     scoped_texture_unit::scoped_texture_unit() noexcept {
-        for (i32 i = 0; i < g_state.gl_state.max_texture_units; ++i) {
-            if (bitutil::check(i, g_state.gl_state.texture_unit_freelist)) {
-                bitutil::clearr(i, g_state.gl_state.texture_unit_freelist); 
-                this->unit = i;
+        for (u32 i = 0; i < g_state.gl_state.max_texture_units; ++i) {
+            if (g_state.gl_state.texture_unit_freelist & (1u << i)) {
+                g_state.gl_state.texture_unit_freelist &= ~(1u << i);
+                unit = i;
                 return;
             }
         }
@@ -205,7 +206,7 @@ namespace iris::gl {
     }
 
     scoped_texture_unit::~scoped_texture_unit() {
-        bitutil::setr(this->unit, g_state.gl_state.texture_unit_freelist);
+        g_state.gl_state.texture_unit_freelist |= (1u << unit);
     }
 
     object::object(u32 indices, u32 vao, u32 vbo, u32 inst_vbo, u32 ebo, struct shader shader) noexcept

@@ -2,5 +2,5 @@
 
 #include <string>
 namespace iris::internal {
-    void debug_log(const std::string &message) noexcept;
+    void assertion_fail_log(std::string_view message) noexcept;
 }

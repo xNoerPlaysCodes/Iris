@@ -10,7 +10,7 @@
 #include <format>
 
 namespace iris::gl {
-    void gl_init() noexcept {
+    void init() noexcept {
         glewExperimental = true;
         GLenum err = glewInit();
 
@@ -65,5 +65,9 @@ namespace iris::native {
 
     glm::ivec2 screen_resolution() noexcept {
         return { 0, 0 };
+    }
+
+    std::string_view pretty_name() noexcept {
+        return "Linux";
     }
 }

@@ -50,9 +50,10 @@ namespace iris {
         }
 
         struct image image = {
+            .data = {},
             .width = u32(width),
             .height = u32(height),
-            .channels = u32(channels)
+            .channels = u32(channels),
         };
         size_t sz = width * height * channels;
         image.data.reserve(sz);

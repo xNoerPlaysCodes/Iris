@@ -12,7 +12,7 @@
 #endif
 
 namespace iris {
-    constexpr bool dont_log = false;
+    inline constexpr bool dont_log = false;
 
     /// @brief Log Hook
     /// @note return true if you want the log to be sent
@@ -24,7 +24,7 @@ namespace iris {
     )>; 
 
     /// @brief Platform Representation Structure
-    struct platform {
+    struct platform_info {
         constexpr static u32 cap_keyboard = 0x1;
         constexpr static u32 cap_mouse = 0x2;
         constexpr static u32 cap_touch = 0x4;
@@ -55,7 +55,9 @@ namespace iris {
     X(filesystem_error) \
     X(malformed_input) \
     X(duplicate) \
-    X(unimplemented)
+    X(unimplemented) \
+    X(assertion_failure) \
+    X(error_handling_error) \
 
 #define X(name) name,
 
@@ -97,9 +99,10 @@ namespace iris {
     ///       to pass anything as the arguments of this function
     /// @note REQUIRED! Do not use any other part of the 
     ///       IrisGE API before calling this
-    [[nodiscard]] platform init(int argc = 0, char *argv[] = nullptr) noexcept;
+    [[nodiscard]] platform_info init(int argc = 0, char *argv[] = nullptr) noexcept;
 
     /// @brief Hook the logger
+    /// @note Unimplemented!
     void hook_log(log_hook hook) noexcept;
 
     /// @brief Hook erroring
@@ -108,6 +111,11 @@ namespace iris {
     /// @brief Crash fatally
     [[noreturn]] void crash(const std::string &message = "Fatal Crash") noexcept;
 
+    /// @brief Deinitialize IrisGE
+    ///        Resets all global state
+    /// @note Untested!
+    void deinit() noexcept;
+
     namespace detail {
         void pre_main() noexcept;
         void init_set_arguments(int argc, char **argv) noexcept;
@@ -115,6 +123,7 @@ namespace iris {
 }
 
 struct iris_main_arguments {
+    /// @brief The working directory
     std::filesystem::path root;
 };
 
@@ -135,21 +144,6 @@ void iris_main(const iris_main_arguments &args);
     namespace iris::detail { void android_setup(android_app *app) noexcept; } \
     extern "C" void android_main(android_app *app) { \
         iris::detail::android_setup(app); \
+        iris::detail::pre_main();
     }
 #endif
-
-// #ifdef PC
-// #define IrisMain int main()
-// #define IrisMainReturn return 0
-//
-// IrisMain {
-//     IrisMainReturn;
-// }
-// #else
-// #define IrisMain void iris_platform_main()
-// #define IrisMainReturn return
-//
-// IrisMain {
-//     IrisMainReturn;
-// }
-// #endif

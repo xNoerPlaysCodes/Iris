@@ -76,7 +76,7 @@ namespace iris {
         void draw_fps(glm::vec2 pos = { 10, 10 }) noexcept;
 
         /// @brief Load a texture
-        texture load_texture(const image &image, u32 filter = filter_linear) const noexcept;
+        [[nodiscard]] texture load_texture(const image &image, u32 filter = filter_linear) const noexcept;
 
         /// @brief Unload a texture
         void unload_texture(texture &texture) const noexcept;

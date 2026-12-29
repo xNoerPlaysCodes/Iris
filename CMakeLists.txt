@@ -7,6 +7,7 @@ endif()
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(BINARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${BINARY_OUTPUT_DIRECTORY})
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${BINARY_OUTPUT_DIRECTORY})
@@ -128,11 +129,13 @@ else()
     message(FATAL_ERROR "Unrecognized renderer backend (-DIRIS_RENDERER_BACKEND)")
 endif()
 
+# Build libIris (monolithic)
 add_library(${PROJECT_NAME}
     src/runtime.cpp
     src/internal/dbglog.cpp
     src/internal/state.cpp
     src/internal/crash_handler.cpp
+    src/internal/cli_parser.cpp
     src/internal/error.cpp
     src/internal/utilities.cpp
     src/core/asset_manager.cpp
