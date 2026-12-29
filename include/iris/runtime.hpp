@@ -58,6 +58,8 @@ namespace iris {
     X(unimplemented) \
     X(assertion_failure) \
     X(error_handling_error) \
+    X(no_valid_scripting_context) \
+    X(scripting_error) \
 
 #define X(name) name,
 

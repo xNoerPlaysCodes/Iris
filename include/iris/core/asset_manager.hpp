@@ -18,6 +18,21 @@ namespace iris {
         u32 channels = 0;
     };
 
+    struct font {
+    private:
+        struct pimpl;
+        pimpl *impl;
+    public:
+        std::vector<u8> data;
+        f32 size = 0.f;
+
+        constexpr font() noexcept = default;
+        constexpr font(const std::vector<u8> &data, f32 size) noexcept
+            : data(data)
+            , size(size)
+        {}
+    };
+
     struct texture {
         friend constexpr bool operator==(texture, u32) noexcept;
         friend constexpr bool operator==(u32, texture) noexcept;
@@ -81,20 +96,33 @@ namespace iris {
 
         std::mutex registered_images_mutex;
         std::unordered_map<std::string, image> registered_images;
+        std::mutex registered_fonts_mutex;
+        std::unordered_map<std::string, font> registered_fonts;
         config config;
 
         /// @brief Load image from given data
-        /// @note Internal, performs no runtime checks
         void intl_load_image(const std::vector<u8> &data, const std::string &key) noexcept;
+        
+        /// @brief Load image from given data
+        void intl_load_font(const std::vector<u8> &data, f32 font_size, const std::string &key) noexcept;
     public:
         /// @brief Load image from provided path, and register it with key
         void load_image(const std::filesystem::path &path, const std::string &key) noexcept;
 
         /// @brief Load image from provided data, and register it with key
         void load_image(const std::vector<u8> &data, const std::string &key) noexcept;
+        
+        /// @brief Load font from provided path, and register it with key
+        void load_font(const std::filesystem::path &path, f32 font_size, const std::string &key) noexcept;
+
+        /// @brief Load font from provided data, and register it with key
+        void load_font(const std::vector<u8> &data, f32 font_size, const std::string &key) noexcept;
 
         /// @brief Return optional reference to image with provided key if exists
         [[nodiscard]] std::optional<std::reference_wrapper<image>> image(const std::string &key) noexcept;
+        
+        /// @brief Return optional reference to font with provided key if exists
+        [[nodiscard]] std::optional<std::reference_wrapper<font>> font(const std::string &key) noexcept;
 
         asset_manager(struct config config = {}) noexcept;
         ~asset_manager();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <glm/glm.hpp>
 #include "glm/fwd.hpp"
 #include "iris/core/asset_manager.hpp"
@@ -41,6 +42,7 @@ namespace iris {
         glm::vec2 viewport_size_;
         glm::vec2 viewport_offset_ = { 0, 0 };
         f32 z_order = max_z_order;
+        std::chrono::time_point<std::chrono::steady_clock> frame_start;
         void *resources = nullptr;
         bool begin_frame_called = false;
 
@@ -58,7 +60,8 @@ namespace iris {
         /// @brief End Frame
         /// @note Call this to avoid crashing lol
         /// @note Also call this AFTER begin_frame... yeah.
-        void end_frame() noexcept;
+        /// @return Return frame time
+        f64 end_frame() noexcept;
 
         /// @brief Query viewport size
         [[nodiscard]] glm::vec2 viewport_size() const noexcept;

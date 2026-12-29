@@ -2,6 +2,8 @@
 
 #include "assert.hpp"
 #include "cli_parser.hpp"
+#include "iris/scripting.hpp"
+#include "internal/scripting.hpp"
 #include "utilities.hpp"
 #include <iris/runtime.hpp>
 #include <spdlog/spdlog.h>
@@ -26,10 +28,11 @@ namespace iris::internal {
         } gl_state;
         util::timer_t init_timer { false };
         std::optional<std::vector<cli_argument>> args;
+        std::optional<script::context> scripting_context = std::nullopt;
         log_hook log_hook = nullptr;
         error_hook error_hook = nullptr;
-        bool initialized = false;
         u32 crash_handlers = 0;
+        bool initialized = false;
     };
 
     extern global_state g_state;

@@ -4,6 +4,7 @@
 #include "iris/core/asset_manager.hpp"
 #include "iris/runtime.hpp"
 #include "iris/types.hpp"
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstddef>
@@ -128,6 +129,7 @@ namespace iris {
 
     void renderer::begin_frame() noexcept {
         this->begin_frame_called = true;
+        this->frame_start = std::chrono::steady_clock::now();
     }
 
     gl::framebuffer renderer::create_framebuffer(glm::vec2 size) const noexcept {
@@ -165,7 +167,7 @@ namespace iris {
         return fb;
     }
 
-    void renderer::end_frame() noexcept {
+    f64 renderer::end_frame() noexcept {
         this->viewport_size_ = this->window.framebuffer_size();
         this->viewport_offset_ = { 0, 0 };
         glm::ivec2 vp_offset = this->config.viewport_offset_override != glm::vec2 { -1, -1 } ? this->config.viewport_offset_override : this->viewport_offset_;
@@ -214,7 +216,14 @@ namespace iris {
         this->begin_frame_called = !this->begin_frame_called;
         IrisAssert(this->begin_frame_called == false);
 
-        util::wait_for(1. / static_cast<double>(this->config.fps));
+        auto now = std::chrono::steady_clock::now();
+        f64 time = std::chrono::duration<f64>(now - frame_start).count();
+        f64 target = 1. / static_cast<double>(this->config.fps);
+        util::wait_for(target - time);
+
+        now = std::chrono::steady_clock::now();
+
+        return std::chrono::duration<f64>(now - frame_start).count();
     }
 
     void renderer::pre_draw_check() const noexcept {
@@ -300,11 +309,13 @@ namespace iris {
         glBufferData(GL_ARRAY_BUFFER, required_buffer_size, quad_instances.data(), GL_STREAM_DRAW);
         quad_obj.inst_vbo_size = required_buffer_size;
         glUseProgram(quad_obj.shader.gl_program);
-        if (auto &val = std::get<i32>(quad_obj.shader.uniforms.at("p_texture_provided"));
-            val != 0)
-        {
-            val = 0;
-            quad_obj.shader.update_uniforms();
+        if (auto it = quad_obj.shader.uniforms.find("p_texture_provided"); it != quad_obj.shader.uniforms.end()) {
+            if (auto &val = std::get<i32>(quad_obj.shader.uniforms.at("p_texture_provided"));
+                val != 0)
+            {
+                val = 0;
+                quad_obj.shader.update_uniforms();
+            }
         }
         glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr, quad_instances.size());
     }

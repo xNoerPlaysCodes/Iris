@@ -106,8 +106,27 @@ FetchContent_Declare(
     GIT_TAG master
     GIT_SHALLOW TRUE
 )
+FetchContent_Declare(
+    lua
+    GIT_REPOSITORY https://github.com/lua/lua.git
+    GIT_TAG master
+    GIT_SHALLOW TRUE
+)
 FetchContent_MakeAvailable(spdlog)
 FetchContent_MakeAvailable(glm)
+FetchContent_MakeAvailable(lua)
+
+file(GLOB_RECURSE LUA_SOURCE_FILES CONFIGURE_DEPENDS
+    "${lua_SOURCE_DIR}/*.c"
+)
+
+add_library(lua_tgt STATIC
+    ${LUA_SOURCE_FILES}
+)
+
+target_include_directories(lua_tgt PUBLIC
+    ${lua_SOURCE_DIR}
+)
 
 if ("${IRIS_WINDOW_BACKEND}" STREQUAL "GLFW")
     set(IRIS_WINDOW_SOURCE glfw.cpp)
@@ -129,6 +148,10 @@ else()
     message(FATAL_ERROR "Unrecognized renderer backend (-DIRIS_RENDERER_BACKEND)")
 endif()
 
+if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+    set(IRIS_COMPILER_FLAGS ${IRIS_COMPILER_FLAGS} -Wno-error=changes-meaning -Wno-changes-meaning)
+endif()
+
 # Build libIris (monolithic)
 add_library(${PROJECT_NAME}
     src/runtime.cpp
@@ -139,6 +162,7 @@ add_library(${PROJECT_NAME}
     src/internal/error.cpp
     src/internal/utilities.cpp
     src/core/asset_manager.cpp
+    src/scripting.cpp
     ${IRIS_RENDERER_SOURCES}
     ${NATIVE_EXTRA_SOURCES}
     src/graphics/windowing/${IRIS_WINDOW_SOURCE}
@@ -152,7 +176,7 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_compile_definitions(${PROJECT_NAME} PRIVATE Iris_Debug)
 endif()
 
-target_compile_options(${PROJECT_NAME} PUBLIC -Wno-error=changes-meaning)
+target_compile_options(${PROJECT_NAME} PUBLIC ${IRIS_COMPILER_FLAGS})
 
 target_include_directories(${PROJECT_NAME}
     PUBLIC 
@@ -167,7 +191,8 @@ target_include_directories(${PROJECT_NAME}
 )
 target_link_libraries(${PROJECT_NAME} 
     PUBLIC 
-        spdlog::spdlog 
+        spdlog::spdlog
+        lua_tgt
     PRIVATE 
         ${NATIVE_LINKED_LIBS}
         ${OPENGL_LIB}
@@ -177,7 +202,8 @@ target_link_libraries(${PROJECT_NAME}
 set(TEST_NAMES
     core/runtime.cpp
     core/window.cpp
-    core/rendering.cpp
+    rendering/basic.cpp
+    scripting/basic.cpp
 )
 
 foreach(test_name IN LISTS TEST_NAMES)

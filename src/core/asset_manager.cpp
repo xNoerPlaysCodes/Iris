@@ -6,7 +6,9 @@
 #include <thread>
 #include "assert.hpp"
 #include "error.hpp"
+#include "glm/ext/vector_uint2_sized.hpp"
 #include "lib/stb_image.h"
+#include "lib/stb_truetype.h"
 
 namespace iris {
     asset_manager::asset_manager(struct config config) noexcept {
@@ -24,7 +26,7 @@ namespace iris {
         {
             std::lock_guard<std::mutex> _(this->registered_images_mutex);
             if (this->registered_images.find(key) != this->registered_images.end()) {
-                iris::error(error_code::duplicate, std::format("{} is already a registered image", key));
+                iris::error(error_code::duplicate, fmt::format("{} is already a registered image", key));
                 return;
             }
         }
@@ -60,8 +62,82 @@ namespace iris {
         image.data.insert(image.data.begin(), pixel_data, pixel_data + sz);
 
         {
-            std::lock_guard<std::mutex> _(this->registered_images_mutex);
-            this->registered_images[key] = std::move(image);
+            std::lock_guard<std::mutex> _(registered_images_mutex);
+            registered_images[key] = std::move(image);
+        }
+    }
+
+    void asset_manager::intl_load_font(const std::vector<u8> &data, f32 font_size, const std::string &key) noexcept {
+        {
+            std::lock_guard<std::mutex> _(this->registered_fonts_mutex);
+            if (this->registered_fonts.find(key) != this->registered_fonts.end()) {
+                iris::error(error_code::duplicate, fmt::format("{} is already a registered font", key));
+                return;
+            }
+        }
+        i32 font_count = stbtt_GetNumberOfFonts(data.data());
+        if (font_count == -1) {
+            iris::error(error_code::malformed_input, "Input data is not a valid font");
+        }
+
+        glm::u32vec2 atlas_size = { 1024, 1024 };
+        u8 *atlas_bitmap = new u8[atlas_size.x * atlas_size.y * 1];
+
+        constexpr u32 codepoint_first = ' ';
+        constexpr u32 codepoint_last = '~';
+        constexpr u32 n_codepoints = 95;
+
+        stbtt_packedchar packed_chars[n_codepoints];
+        stbtt_aligned_quad aligned_quads[n_codepoints];
+
+        stbtt_pack_context ctx;
+
+        stbtt_PackBegin(
+            &ctx,
+            atlas_bitmap,
+            static_cast<u32>(atlas_size.x),
+            static_cast<u32>(atlas_size.y),
+            0,
+            1,
+            nullptr
+        );
+
+        stbtt_PackFontRange(
+            &ctx,
+            data.data(),
+            0,
+            font_size,
+            codepoint_first,
+            n_codepoints,
+            packed_chars
+        );
+
+        stbtt_PackEnd(&ctx);
+
+        for (u32 i = 0; i < n_codepoints; ++i) {
+            [[maybe_unused]] f32 placeholder1;
+            [[maybe_unused]] f32 placeholder2;
+
+            stbtt_GetPackedQuad(
+                packed_chars,
+                atlas_size.x,
+                atlas_size.y,
+                i,
+                &placeholder1,
+                &placeholder2,
+                &aligned_quads[i],
+                0
+            );
+        }
+
+        struct font font {
+            std::move(data),
+            font_size,
+        };
+
+        {
+            std::lock_guard<std::mutex> _(registered_fonts_mutex);
+            registered_fonts[key] = std::move(font);
         }
     }
 
@@ -74,17 +150,17 @@ namespace iris {
         this->intl_load_image(data, key);
     }
 
-    void asset_manager::load_image(const std::filesystem::path &path, const std::string &key) noexcept {
+    static std::optional<std::vector<u8>> file_load_data(const std::filesystem::path &path) noexcept {
         if (!std::filesystem::exists(path)) {
             iris::error(error_code::file_not_found, path.string());
-            return;
+            return std::nullopt;
         }
 
         std::ifstream file(path, std::ios::binary);
 
         if (!file.is_open()) {
             iris::error(error_code::filesystem_error);
-            return;
+            return std::nullopt;
         }
 
         file.seekg(0, std::ios::end);
@@ -95,17 +171,46 @@ namespace iris {
         file.read((char*) data.data(), data.size());
         file.close();
 
-        this->intl_load_image(data, key);
+        return data;
     }
 
-    std::optional<std::reference_wrapper<image>> asset_manager::image(const std::string &key) noexcept {
-        std::lock_guard<std::mutex> _(this->registered_images_mutex);
-        if (this->registered_images.find(key) == this->registered_images.end()) {
-            iris::error(error_code::malformed_input, std::format("{} was not registered as a image", key));
+    void asset_manager::load_image(const std::filesystem::path &path, const std::string &key) noexcept {
+        auto data = file_load_data(path);
+        if (!data) {
+            return;
+        }
+        this->intl_load_image(*data, key);
+    }
+
+    void asset_manager::load_font(const std::vector<u8> &data, f32 font_size, const std::string &key) noexcept {
+        intl_load_font(data, font_size, key);
+    }
+    
+    void asset_manager::load_font(const std::filesystem::path &path, f32 font_size, const std::string &key) noexcept {
+        auto data = file_load_data(path);
+        if (!data) {
+            return;
+        }
+        this->intl_load_font(*data, font_size, key);
+    }
+
+    template<typename T>
+    std::optional<std::reference_wrapper<T>> get(const std::string &key, auto &mutex, auto &map) noexcept {
+        std::lock_guard<std::mutex> _(mutex);
+        if (map.find(key) == map.end()) {
+            iris::error(error_code::malformed_input, fmt::format("{} was not registered", key));
             return std::nullopt;
         }
 
-        return this->registered_images.at(key);
+        return map.at(key);
+    }
+
+    std::optional<std::reference_wrapper<image>> asset_manager::image(const std::string &key) noexcept {
+        return get<struct image>(key, registered_images_mutex, registered_images);
+    }
+    
+    std::optional<std::reference_wrapper<font>> asset_manager::font(const std::string &key) noexcept {
+        return get<struct font>(key, registered_fonts_mutex, registered_fonts);
     }
 
     asset_manager::~asset_manager() {
