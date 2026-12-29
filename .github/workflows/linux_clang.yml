@@ -1,4 +1,4 @@
-_name: Compile — Linux (Clang)
+name: Compile — Linux (Clang)
 
 on:
   push:
