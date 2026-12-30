@@ -35,7 +35,8 @@ namespace iris::script {
     [[nodiscard]] variable get_global(const std::string &var, context *ctx = nullptr) noexcept;
 
     /// @brief Free context
-    void free_context(context *ctx) noexcept;
+    /// @param ctx Non-null
+    void free_context(context *&ctx) noexcept;
     
     struct scoped_context {
     private:

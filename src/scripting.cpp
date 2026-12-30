@@ -9,7 +9,6 @@
 #include <string>
 #include <string_view>
 #include <internal/lua_headers.hpp>
-#include <type_traits>
 #include <variant>
 
 namespace iris::script {
@@ -20,7 +19,6 @@ namespace iris::script {
         internal::g_state.scripting_context = *ctx;
     }
 
-    static std::optional<context> ctx = std::nullopt;
     static const luaL_Reg iris_exposed_functions[] = {
         {
             "log",
@@ -41,7 +39,7 @@ namespace iris::script {
                 }
                 return 1;
             }
-        }
+        },
     };
 
     static context* choose(context *user_provided) noexcept {
@@ -57,17 +55,17 @@ namespace iris::script {
     }
 
     context* create_context() noexcept {
-        ctx = context{};
+        context *ctx = new context{};
         ctx->state = luaL_newstate();
         luaL_openlibs(ctx->state);
         luaL_newlib(ctx->state, iris_exposed_functions);
         lua_setglobal(ctx->state, "iris");
         ctx->active = true;
-        return &ctx.value();
+        return ctx;
     }
 
     /// @note POPS asw
-    [[nodiscard]] static variable var_at_stack_top(context *ctx) noexcept {
+    [[nodiscard]] static variable pop_var(context *ctx) noexcept {
         if (lua_isnil(ctx->state, -1)) {
             return std::monostate {};
         }
@@ -123,8 +121,9 @@ namespace iris::script {
         i32 now = lua_gettop(ctx->state);
 
         std::vector<variable> rets;
+        rets.reserve(now - base);
         for (i32 i = base; i < now; ++i) {
-            rets.push_back(var_at_stack_top(ctx));
+            rets.push_back(pop_var(ctx));
         }
         std::reverse(rets.begin(), rets.end());
         return rets;
@@ -153,13 +152,16 @@ namespace iris::script {
 
         lua_getglobal(ctx->state, var.c_str());
         
-        return var_at_stack_top(ctx);
+        return pop_var(ctx);
     }
 
-    void free_context(context *ctx) noexcept {
+    void free_context(context *&ctx) noexcept {
+        IrisAssert(ctx != nullptr);
         IrisAssert(ctx->active);
 
         lua_close(ctx->state);
         ctx->active = false;
+        delete ctx;
+        ctx = nullptr;
     }
 }
