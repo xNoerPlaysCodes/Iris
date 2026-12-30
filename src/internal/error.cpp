@@ -21,6 +21,7 @@ namespace iris {
                 return;
             }
         }
+
         std::string additional = msg.empty() ? "" : " — " + msg;
         spdlog::error("An error occurred: {}{}", detail::error_code_to_string(ec), additional);
     }

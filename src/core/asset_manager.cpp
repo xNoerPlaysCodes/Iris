@@ -33,13 +33,15 @@ namespace iris {
 
         i32 width, height;
         i32 channels;
-        u8 *pixel_data = stbi_load_from_memory(data.data(), data.size(), &width, &height, &channels, 0);
+        // Is this ever going to fail?
+        IrisAssert(data.size() <= std::numeric_limits<u32>::max());
+        u8 *pixel_data = stbi_load_from_memory(data.data(), static_cast<u32>(data.size()), &width, &height, &channels, 0);
 
         IrisAssert(pixel_data != nullptr);
 
         if (channels < 4) {
             u8 *new_pixel_data = new u8[width * height * 4];
-            for (size_t i = 0; i < (width * height); ++i) {
+            for (size_t i = 0; i < static_cast<size_t>(width * height); ++i) {
                 new_pixel_data[i*4+0] = pixel_data[i*3+0];
                 new_pixel_data[i*4+1] = pixel_data[i*3+1];
                 new_pixel_data[i*4+2] = pixel_data[i*3+2];

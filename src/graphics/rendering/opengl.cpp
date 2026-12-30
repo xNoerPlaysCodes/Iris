@@ -399,7 +399,7 @@ namespace iris {
         this->drawcalls.push_back(std::move(dc));
     }
 
-    void renderer::draw_texture(glm::vec2 pos, glm::vec2 size, const texture &tx) noexcept {
+    void renderer::draw_rectangle(glm::vec2 pos, glm::vec2 size, const texture &tx) noexcept {
         pre_draw_check();
 
         gl_resources *res = reinterpret_cast<gl_resources*>(this->resources);

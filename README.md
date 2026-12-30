@@ -24,4 +24,4 @@ Platforms are currently divided into 3 categories:
 ## Ideology
 ***ALL*** logic that CAN go wrong WILL go wrong, and hence should be tested.
 
-Tests go in the tests/ directory and are further subdivided into categories like "core"
+Tests go in the tests/ directory and are further subdivided into categories like "core" or "rendering"

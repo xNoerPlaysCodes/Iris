@@ -1,6 +1,10 @@
 #pragma once
 
+#include "nutils/types.hpp"
+#include <optional>
 #include <string>
+#include <variant>
+#include <vector>
 
 namespace iris::script {
     struct context;
@@ -10,12 +14,60 @@ namespace iris::script {
     void set_active_context(context *ctx) noexcept;
 
     /// @brief Create a scripting context
-    context* create_context() noexcept;
+    [[nodiscard]] context* create_context() noexcept;
+    
+    using variable = std::variant<
+        std::monostate,
+        std::string,
+        i64,
+        f64
+    >;
  
     /// @brief Run code in a context
     /// @param ctx Attempt to use default context if nullptr
-    void run(const std::string &code, context *ctx = nullptr) noexcept;
+    std::optional<std::vector<variable>> run(const std::string &code, context *ctx = nullptr) noexcept;
+
+    /// @brief Return true if global exists
+    /// @note Does not ensure type convertability
+    [[nodiscard]] bool global_exists(const std::string &var, context *ctx = nullptr) noexcept;
+
+    /// @brief Get a global if compatible type and exists
+    [[nodiscard]] variable get_global(const std::string &var, context *ctx = nullptr) noexcept;
 
     /// @brief Free context
     void free_context(context *ctx) noexcept;
+    
+    struct scoped_context {
+    private:
+        context *ctx = nullptr;
+        bool active = false;
+    public:
+        constexpr operator context*() const noexcept {
+            return ctx;
+        }
+
+        constexpr context* view() const noexcept {
+            return ctx;
+        }
+
+        constexpr void set_active(bool state = true) noexcept {
+            active = state;
+            set_active_context(ctx);
+        }
+
+        constexpr scoped_context() noexcept {
+            ctx = create_context();
+        }
+
+        constexpr scoped_context(context *ctx) noexcept
+            : ctx(ctx)
+        {}
+
+        constexpr ~scoped_context() {
+            if (active) {
+                set_active_context(nullptr);
+            }
+            free_context(ctx);
+        }
+    };
 }

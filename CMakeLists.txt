@@ -154,6 +154,10 @@ if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
     set(IRIS_COMPILER_FLAGS ${IRIS_COMPILER_FLAGS} -Wno-error=changes-meaning -Wno-changes-meaning)
 endif()
 
+if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+    set(IRIS_COMPILER_FLAGS ${IRIS_COMPILER_FLAGS} -Wimplicit-int-conversion)
+endif()
+
 # Build libIris (monolithic)
 add_library(${PROJECT_NAME}
     src/runtime.cpp
@@ -206,6 +210,7 @@ set(TEST_NAMES
     core/window.cpp
     rendering/basic.cpp
     scripting/basic.cpp
+    scripting/dvd_square.cpp
 )
 
 foreach(test_name IN LISTS TEST_NAMES)

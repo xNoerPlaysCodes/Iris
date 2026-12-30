@@ -72,9 +72,7 @@ namespace iris {
 #define X(name) case error_code::name: return #name;
 
     namespace detail {
-        [[nodiscard]] inline constexpr std::string_view error_code_to_string(
-            error_code error
-        ) noexcept {
+        [[nodiscard]] inline constexpr std::string_view error_code_to_string(error_code error) noexcept {
             switch (error) {
                 default: return "null";
                 Iris_Error_Codes
@@ -137,7 +135,7 @@ void iris_main(const iris_main_arguments &args);
         iris::detail::pre_main(); \
         iris::detail::init_set_arguments(argc, argv); \
         iris_main({ \
-            .root = "/", \
+            .root = std::filesystem::current_path(), \
         }); \
     }
 #else

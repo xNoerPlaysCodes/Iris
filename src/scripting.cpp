@@ -1,11 +1,16 @@
 #include "assert.hpp"
 #include "error.hpp"
 #include "iris/runtime.hpp"
+#include "spdlog/spdlog.h"
 #include "state.hpp"
 #include <iris/scripting.hpp>
 
+#include <optional>
+#include <string>
 #include <string_view>
 #include <internal/lua_headers.hpp>
+#include <type_traits>
+#include <variant>
 
 namespace iris::script {
     void set_active_context(context *ctx) noexcept {
@@ -16,6 +21,28 @@ namespace iris::script {
     }
 
     static std::optional<context> ctx = std::nullopt;
+    static const luaL_Reg iris_exposed_functions[] = {
+        {
+            "log",
+            [](lua_State *st) -> int {
+                std::string_view level = luaL_checkstring(st, 1);
+                std::string_view msg = luaL_checkstring(st, 2);
+
+                if (level == "info") {
+                    spdlog::info("{}", msg);
+                } else if (level == "warn" || level == "warning") {
+                    spdlog::warn("{}", msg);
+                } else if (level == "error") {
+                    spdlog::error("{}", msg);
+                } else if (level == "critical") {
+                    spdlog::critical("{}", msg);
+                } else {
+                    iris::error(error_code::scripting_error, "Invalid log level for iris.log");
+                }
+                return 1;
+            }
+        }
+    };
 
     static context* choose(context *user_provided) noexcept {
         if (user_provided != nullptr) {
@@ -33,17 +60,100 @@ namespace iris::script {
         ctx = context{};
         ctx->state = luaL_newstate();
         luaL_openlibs(ctx->state);
+        luaL_newlib(ctx->state, iris_exposed_functions);
+        lua_setglobal(ctx->state, "iris");
         ctx->active = true;
         return &ctx.value();
     }
 
-    void run(const std::string &code, context *user_provided) noexcept {
+    /// @note POPS asw
+    [[nodiscard]] static variable var_at_stack_top(context *ctx) noexcept {
+        if (lua_isnil(ctx->state, -1)) {
+            return std::monostate {};
+        }
+
+        i32 type = lua_type(ctx->state, -1);
+        if (type == LUA_TNUMBER && lua_isinteger(ctx->state, -1)) {
+            i64 res = lua_tointeger(ctx->state, -1);
+            lua_pop(ctx->state, 1);
+            return res;
+        } else if (
+            type == LUA_TNUMBER && 
+            lua_isnumber(ctx->state, -1) && 
+            !lua_isinteger(ctx->state, -1)
+        ) {
+            f64 res = lua_tonumber(ctx->state, -1);
+            lua_pop(ctx->state, 1);
+            return res;
+        } else if (lua_isstring(ctx->state, -1)) {
+            std::string res = lua_tostring(ctx->state, -1);
+            lua_pop(ctx->state, 1);
+            return res;
+        }
+
+        return std::monostate {};
+    }
+
+    std::optional<std::vector<variable>> run(const std::string &code, context *user_provided) noexcept {
         context *ctx = choose(user_provided);
         IrisAssert(ctx->active);
 
-        if (luaL_dostring(ctx->state, code.data()) != LUA_OK) {
+        i32 base = lua_gettop(ctx->state);
+        i32 res = luaL_loadstring(ctx->state, ("return " + code).c_str());
+
+        if (res != LUA_OK) {
+            lua_pop(ctx->state, 1); // try compiling without return
+            res = luaL_loadstring(ctx->state, code.c_str());
+        }
+
+        if (res != LUA_OK) {
             iris::error(error_code::scripting_error, lua_tostring(ctx->state, -1));
-        } 
+            lua_pop(ctx->state, 1);
+            return std::nullopt;
+        }
+
+        res = lua_pcall(ctx->state, 0, LUA_MULTRET, 0);
+
+        if (res != LUA_OK) {
+            iris::error(error_code::scripting_error, lua_tostring(ctx->state, -1));
+            lua_pop(ctx->state, 1);
+            return std::nullopt;
+        }
+
+        i32 now = lua_gettop(ctx->state);
+
+        std::vector<variable> rets;
+        for (i32 i = base; i < now; ++i) {
+            rets.push_back(var_at_stack_top(ctx));
+        }
+        std::reverse(rets.begin(), rets.end());
+        return rets;
+    }
+
+    bool global_exists(const std::string &var, context *user_provided) noexcept {
+        context *ctx = choose(user_provided);
+        IrisAssert(ctx->active);
+
+        lua_getglobal(ctx->state, var.c_str());
+        if (lua_isnil(ctx->state, -1)) {
+            lua_pop(ctx->state, 1);
+            return false;
+        }
+
+        lua_pop(ctx->state, 1);
+        return true;
+    }
+
+    static_assert(std::is_same_v<lua_Integer, i64>, "Lua Integer is not an i64");
+    static_assert(std::is_same_v<lua_Number, f64>, "Lua Number is not an f64");
+
+    variable get_global(const std::string &var, context *user_provided) noexcept {
+        context *ctx = choose(user_provided);
+        IrisAssert(ctx->active);
+
+        lua_getglobal(ctx->state, var.c_str());
+        
+        return var_at_stack_top(ctx);
     }
 
     void free_context(context *ctx) noexcept {

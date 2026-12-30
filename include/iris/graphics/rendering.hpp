@@ -72,13 +72,14 @@ namespace iris {
         /// @brief Draw a rectangle
         void draw_rectangle(glm::vec2 pos, glm::vec2 size, rgba_color color) noexcept;
 
-        /// @brief Draw a texture
-        void draw_texture(glm::vec2 pos, glm::vec2 size, const texture &tx) noexcept;
+        /// @brief Draw a textured rectangle
+        void draw_rectangle(glm::vec2 pos, glm::vec2 size, const texture &tx) noexcept;
 
         /// @brief Draw the FPS counter
         void draw_fps(glm::vec2 pos = { 10, 10 }) noexcept;
 
         /// @brief Load a texture
+        /// @note Check validity with texture::valid()
         [[nodiscard]] texture load_texture(const image &image, u32 filter = filter_linear) const noexcept;
 
         /// @brief Unload a texture

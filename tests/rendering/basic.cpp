@@ -9,14 +9,14 @@
 #include <iris/runtime.hpp>
 #include <iostream>
 
-void iris_main(const iris_main_arguments &) {
+void iris_main(const iris_main_arguments &args) {
     auto init_data = iris::init();
 
     iris::window window = { "Iris — Core Window Test", { 800, 600 } };
     iris::renderer renderer(window);
     iris::asset_manager am;
 
-    am.load_image("bin/resources/sample.jpeg", "sample");
+    am.load_image(args.root / "bin" / "resources" / "sample.jpeg", "sample");
     auto sample = am.image("sample");
 
     if (!sample.has_value()) {
@@ -46,7 +46,7 @@ void iris_main(const iris_main_arguments &) {
         {
             static glm::vec2 pos = { 256, 256 };
             renderer.draw_rectangle({ 0, 700 }, { 256, 256 }, { 255, 0, 255, 255 });
-            renderer.draw_texture(pos, { 256, 256 }, tx);
+            renderer.draw_rectangle(pos, { 256, 256 }, tx);
             renderer.draw_rectangle({ 0, 300 }, { 256, 256 }, { 255, 0, 255, 255 });
             f32 speed = 4.f;
             if (window.key_state(iris::io::key::w).down()) {

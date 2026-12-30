@@ -298,7 +298,7 @@ namespace iris::gl {
 
         glBindVertexArray(0);
 
-        return object(indices.size(), vao, vbo, inst_vbo, ebo, shader);
+        return object(static_cast<u32>(indices.size()), vao, vbo, inst_vbo, ebo, shader);
     }
 
     void deinit() noexcept {}
