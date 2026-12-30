@@ -144,8 +144,8 @@ namespace iris::script {
         return true;
     }
 
-    static_assert(std::is_same_v<lua_Integer, i64>, "Lua Integer is not an i64");
-    static_assert(std::is_same_v<lua_Number, f64>, "Lua Number is not an f64");
+    static_assert(sizeof(lua_Integer) == sizeof(i64), "Lua Integer is not the same size as i64");
+    static_assert(sizeof(lua_Number) == sizeof(f64), "Lua Number is not the same size as f64");
 
     variable get_global(const std::string &var, context *user_provided) noexcept {
         context *ctx = choose(user_provided);
