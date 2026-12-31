@@ -24,14 +24,13 @@ jobs:
 
       - name: Configure CMake
         run: >
-          cmake -B build -G Ninja
+          cmake -B build
           -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/$NDK_VERSION/build/cmake/android.toolchain.cmake"
           -DANDROID_ABI=${{ matrix.abi }}
           -DANDROID_PLATFORM=android-36
           -DCMAKE_BUILD_TYPE=Release
           -DIRIS_WINDOW_BACKEND=ANativeWindow
           -DIRIS_RENDERER_BACKEND=OpenGL
-          -DCMAKE_CXX_MODULE_STD=OFF
 
       - name: Build
         run: cmake --build build --parallel
