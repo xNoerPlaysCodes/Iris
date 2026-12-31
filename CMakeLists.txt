@@ -209,6 +209,7 @@ set(TEST_NAMES
     core/runtime.cpp
     core/window.cpp
     rendering/basic.cpp
+    rendering/text.cpp
     scripting/basic.cpp
     scripting/dvd_square.cpp
 )

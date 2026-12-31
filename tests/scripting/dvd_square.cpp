@@ -36,11 +36,11 @@ void iris_main(const iris_main_arguments &args) {
     iris::asset_manager am;
     am.load_image(args.root / "bin" / "resources" / "dvd.png", "dvdlogo");
     if (!am.image("dvdlogo")) {
-        iris::crash("Fucking failed to load image");
+        iris::crash("Failed to load image");
     }
     auto dvdlogo = renderer.load_texture(*am.image("dvdlogo"));
     if (!dvdlogo.valid()) {
-        iris::crash("Fucking failed to load texture");
+        iris::crash("Failed to load texture");
     }
 
     iris::script::scoped_context ctx = iris::script::create_context();

@@ -13,24 +13,9 @@
 namespace iris {
     struct image {
         std::vector<u8> data;
-        u32 width = 0;
-        u32 height = 0;
-        u32 channels = 0;
-    };
-
-    struct font {
-    private:
-        struct pimpl;
-        pimpl *impl;
-    public:
-        std::vector<u8> data;
-        f32 size = 0.f;
-
-        constexpr font() noexcept = default;
-        constexpr font(const std::vector<u8> &data, f32 size) noexcept
-            : data(data)
-            , size(size)
-        {}
+        u32 width = {};
+        u32 height = {};
+        u32 channels = {};
     };
 
     struct texture {
@@ -52,7 +37,7 @@ namespace iris {
             return this->gl_id;
         }
 
-        [[nodiscard]] constexpr texture& operator=(u32 val) noexcept {
+        constexpr texture& operator=(u32 val) noexcept {
             this->gl_id = val;
             return *this;
         }
@@ -64,6 +49,30 @@ namespace iris {
         constexpr texture() noexcept = default;
         constexpr texture(u32 val) noexcept : gl_id(val) {}
         constexpr ~texture() = default;
+    };
+    
+    struct font {
+    private:
+        struct pimpl;
+        std::shared_ptr<pimpl> impl;
+
+        friend class renderer;
+        friend class asset_manager;
+    public:
+        image bitmap = {};
+        texture atlas = texture::invalid;
+        f32 size = {};
+        u32 codepoint_first = {};
+        u32 n_codepoints = {};
+
+        constexpr font() noexcept = default;
+        constexpr font(const image &bitmap, texture atlas, f32 size, u32 codepoint_first, u32 n_codepoints) noexcept
+            : bitmap(bitmap)
+            , atlas(atlas)
+            , size(size)
+            , codepoint_first(codepoint_first)
+            , n_codepoints(n_codepoints)
+        {}
     };
 
     constexpr bool operator==(texture lhs, u32 rhs) noexcept {

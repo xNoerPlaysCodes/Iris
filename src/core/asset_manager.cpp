@@ -1,6 +1,7 @@
 #include <chrono>
 #include <fstream>
 #include <iris/core/asset_manager.hpp>
+#include <internal/asset_manager.hpp>
 #include <optional>
 #include <stop_token>
 #include <thread>
@@ -83,20 +84,21 @@ namespace iris {
         }
 
         glm::u32vec2 atlas_size = { 1024, 1024 };
-        u8 *atlas_bitmap = new u8[atlas_size.x * atlas_size.y * 1];
+        std::vector<u8> atlas_bitmap;
+        atlas_bitmap.resize(atlas_size.x * atlas_size.y * 1);
 
         constexpr u32 codepoint_first = ' ';
         constexpr u32 codepoint_last = '~';
         constexpr u32 n_codepoints = 95;
 
-        stbtt_packedchar packed_chars[n_codepoints];
-        stbtt_aligned_quad aligned_quads[n_codepoints];
+        std::array<stbtt_packedchar, n_codepoints> packed_chars;
+        std::array<stbtt_aligned_quad, n_codepoints> aligned_quads;
 
         stbtt_pack_context ctx;
 
         stbtt_PackBegin(
             &ctx,
-            atlas_bitmap,
+            atlas_bitmap.data(),
             static_cast<u32>(atlas_size.x),
             static_cast<u32>(atlas_size.y),
             0,
@@ -111,35 +113,64 @@ namespace iris {
             font_size,
             codepoint_first,
             n_codepoints,
-            packed_chars
+            packed_chars.data()
         );
 
         stbtt_PackEnd(&ctx);
 
         for (u32 i = 0; i < n_codepoints; ++i) {
-            [[maybe_unused]] f32 placeholder1;
-            [[maybe_unused]] f32 placeholder2;
+            f32 _;
 
             stbtt_GetPackedQuad(
-                packed_chars,
+                packed_chars.data(),
                 atlas_size.x,
                 atlas_size.y,
                 i,
-                &placeholder1,
-                &placeholder2,
-                &aligned_quads[i],
+                &_,
+                &_,
+                aligned_quads.data() + i,
                 0
             );
         }
 
-        struct font font {
-            std::move(data),
-            font_size,
+        struct image image = {
+            .data = std::move(atlas_bitmap),
+            .width = atlas_size.x,
+            .height = atlas_size.y,
+            .channels = 1,
         };
+
+        struct font font {
+            std::move(image),
+            texture::invalid,
+            font_size,
+            codepoint_first,
+            n_codepoints,
+        };
+
+        stbtt_fontinfo info;
+        if (!stbtt_InitFont(&info, data.data(), stbtt_GetFontOffsetForIndex(data.data(), 0))) {
+            iris::error(error_code::malformed_input, "Invalid font file");
+            return;
+        }
+
+        f32 pixel_scale = stbtt_ScaleForMappingEmToPixels(&info, 1.0f)
+                        / stbtt_ScaleForPixelHeight(&info, font.size);
+            
+        i32 _;
+        i32 ascent;
+        stbtt_GetFontVMetrics(&info, &ascent, &_, &_);
+
+        font.impl.reset(new font::pimpl {
+            .aligned_quads = std::move(aligned_quads),
+            .packed_chars = std::move(packed_chars),
+            .pixel_scale = pixel_scale,
+            .ascent_em = ascent * stbtt_ScaleForMappingEmToPixels(&info, 1.0f)
+        });
 
         {
             std::lock_guard<std::mutex> _(registered_fonts_mutex);
-            registered_fonts[key] = std::move(font);
+            registered_fonts.emplace(key, std::move(font));
         }
     }
 

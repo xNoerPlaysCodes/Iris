@@ -19,12 +19,14 @@ namespace iris {
             glm::vec2 viewport_offset_override;
             u32 fps;
             bool gles : 1;
+            bool scaled_rendering : 1;
 
             config() noexcept
                 : viewport_size_override(-1, -1)
                 , viewport_offset_override(-1, -1)
                 , fps(60)
                 , gles(false)
+                , scaled_rendering(true)
             {};
 
             ~config() noexcept {}
@@ -34,6 +36,7 @@ namespace iris {
         static constexpr u32 filter_linear = 0x2;
     private:
         struct drawcall;
+        struct pimpl;
         constexpr static f32 max_z_order = 1024.f;
 
         std::vector<drawcall> drawcalls;
@@ -43,8 +46,9 @@ namespace iris {
         glm::vec2 viewport_offset_ = { 0, 0 };
         f32 z_order = max_z_order;
         std::chrono::time_point<std::chrono::steady_clock> frame_start;
-        void *resources = nullptr;
+        pimpl *impl = nullptr;
         bool begin_frame_called = false;
+        f64 slept_frame_time = 0.f;
 
         void pre_draw_check() const noexcept;
         void flush_drawcalls() noexcept;
@@ -74,6 +78,9 @@ namespace iris {
 
         /// @brief Draw a textured rectangle
         void draw_rectangle(glm::vec2 pos, glm::vec2 size, const texture &tx) noexcept;
+
+        /// @brief Draw text
+        void draw_text(glm::vec2 pos, const std::string &text, const font &font, float font_size) noexcept;
 
         /// @brief Draw the FPS counter
         void draw_fps(glm::vec2 pos = { 10, 10 }) noexcept;

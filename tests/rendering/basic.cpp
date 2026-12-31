@@ -12,7 +12,7 @@
 void iris_main(const iris_main_arguments &args) {
     auto init_data = iris::init();
 
-    iris::window window = { "Iris — Core Window Test", { 800, 600 } };
+    iris::window window = { "Iris — Basic Rendering Test", { 800, 600 } };
     iris::renderer renderer(window);
     iris::asset_manager am;
 

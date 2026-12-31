@@ -56,8 +56,17 @@ namespace iris {
         /// @note Call every frame or your window will appear unresponsive
         void poll_events() noexcept;
 
-        /// @brief Query framebuffer size
+        /// @brief Query framebuffer size (scaled)
         [[nodiscard]] glm::ivec2 framebuffer_size() const noexcept;
+
+        /// @brief Query window size (unscaled)
+        [[nodiscard]] glm::ivec2 size() const noexcept;
+
+        /// @brief Query cursor position
+        [[nodiscard]] glm::vec2 cursor_pos() const noexcept;
+
+        /// @brief Query window scaling
+        [[nodiscard]] glm::vec2 scaling() const noexcept;
 
         window() noexcept;
         window(const std::string &title, glm::ivec2 size, const struct config &config = {}) noexcept;

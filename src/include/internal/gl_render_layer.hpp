@@ -78,7 +78,8 @@ namespace iris::gl {
         enum class type {
             none = 0,
             quad,
-            fb_blit
+            fb_blit,
+            text
         } type = type::none;
 
         shader shader;

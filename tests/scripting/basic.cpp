@@ -18,7 +18,7 @@ i64 get_thing(std::string_view thing) noexcept {
 void iris_main(const iris_main_arguments &) {
     auto init_data = iris::init();
 
-    iris::window window = { "Iris — Core Window Test", { 800, 600 } };
+    iris::window window = { "Iris — Basic Scripting Test", { 800, 600 } };
     iris::renderer renderer(window);
 
     iris::script::scoped_context ctx = iris::script::create_context();

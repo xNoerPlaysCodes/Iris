@@ -94,13 +94,13 @@ namespace iris {
         if (gpu_cap.max_gl_version >= 43) {
             glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
         }
-        if (this->config.msaa_samples > 0) {
-            if (!(this->config.msaa_samples == 2 || this->config.msaa_samples == 4 || this->config.msaa_samples == 8)) {
-                iris::error(error_code::invalid_configuration, std::format("MSAA Samples value {} is invalid, valid values are {}, {}, {}", static_cast<u32>(this->config.msaa_samples), 2, 4, 8));
+        if (config.msaa_samples > 0) {
+            if (!(config.msaa_samples == 2 || config.msaa_samples == 4 || config.msaa_samples == 8)) {
+                iris::error(error_code::invalid_configuration, std::format("MSAA Samples value {} is invalid, valid values are {}, {}, {}", static_cast<u32>(config.msaa_samples), 2, 4, 8));
                 std::exit(1);
             }
             if (gpu_cap.max_msaa_samples > 0) {
-                glfwWindowHint(GLFW_SAMPLES, std::min(this->config.msaa_samples, gpu_cap.max_msaa_samples));
+                glfwWindowHint(GLFW_SAMPLES, std::min(config.msaa_samples, gpu_cap.max_msaa_samples));
             } else {
                 iris::error(error_code::incapable_hardware, "Hardware does not support requested MSAS sample value");
                 std::exit(1);
@@ -110,7 +110,7 @@ namespace iris {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, Iris_DecodeGLVersionMinor(gpu_cap.max_gl_version));
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
         glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        this->handle = glfwCreateWindow(
+        handle = glfwCreateWindow(
             size.x,
             size.y,
             title.c_str(),
@@ -118,21 +118,21 @@ namespace iris {
             nullptr
         );
 
-        if (this->handle == nullptr) {
+        if (handle == nullptr) {
             iris::error(iris::error_code::native_error, "Window creation failed: glfwCreateWindow returned nullptr");
             std::exit(1);
         }
 
         internal::g_state.gl_state.gl_version = gpu_cap.max_gl_version;
 
-        glfwSetWindowUserPointer(reinterpret_cast<GLFWwindow*>(this->handle), this);
+        glfwSetWindowUserPointer(reinterpret_cast<GLFWwindow*>(handle), this);
 
         // whatever i'll keep this?
-        glfwShowWindow(reinterpret_cast<GLFWwindow*>(this->handle));
+        glfwShowWindow(reinterpret_cast<GLFWwindow*>(handle));
 
-        this->make_gl_context_current();
+        make_gl_context_current();
 
-        if (this->config.vsync) {
+        if (config.vsync) {
             glfwSwapInterval(1);
         } else {
             glfwSwapInterval(0);
@@ -141,28 +141,47 @@ namespace iris {
 
     glm::ivec2 window::framebuffer_size() const noexcept {
         int w, h;
-        glfwGetFramebufferSize(reinterpret_cast<GLFWwindow*>(this->handle), &w, &h);
+        glfwGetFramebufferSize(reinterpret_cast<GLFWwindow*>(handle), &w, &h);
+        return { w, h };
+    }
+    
+    glm::ivec2 window::size() const noexcept {
+        int w, h;
+        glfwGetWindowSize(reinterpret_cast<GLFWwindow*>(handle), &w, &h);
         return { w, h };
     }
 
+    glm::vec2 window::cursor_pos() const noexcept {
+        f64 x, y;
+        glfwGetCursorPos(reinterpret_cast<GLFWwindow*>(handle), &x, &y);
+        return glm::vec2 { x, y } * scaling();
+    }
+
+    glm::vec2 window::scaling() const noexcept {
+        f32 x, y;
+        glfwGetWindowContentScale(reinterpret_cast<GLFWwindow*>(handle), &x, &y);
+        return { x, y };
+    }
+
     bool window::running() const noexcept {
-        return !glfwWindowShouldClose(reinterpret_cast<GLFWwindow*>(this->handle));
+        return !glfwWindowShouldClose(reinterpret_cast<GLFWwindow*>(handle));
     }
 
     bool window::visible_surface() const noexcept {
-        return glfwGetWindowAttrib(reinterpret_cast<GLFWwindow*>(this->handle), GLFW_VISIBLE);
+        return glfwGetWindowAttrib(reinterpret_cast<GLFWwindow*>(handle), GLFW_VISIBLE);
     }
 
     void window::swap_buffers() const noexcept {
-        glfwSwapBuffers(reinterpret_cast<GLFWwindow*>(this->handle));
+        glfwSwapBuffers(reinterpret_cast<GLFWwindow*>(handle));
     }
 
     std::unordered_map<i32, glm::vec2> window::touch_points() noexcept {
+        iris::error(error_code::unimplemented);
         return {};
     }
 
     void window::make_gl_context_current() const noexcept {
-        glfwMakeContextCurrent(reinterpret_cast<GLFWwindow*>(this->handle));
+        glfwMakeContextCurrent(reinterpret_cast<GLFWwindow*>(handle));
     }
 
     static io::key glfw_to_iris(i32 k) noexcept {
@@ -304,32 +323,32 @@ namespace iris {
         glfwPollEvents();
         for (int i = GLFW_KEY_SPACE; i <= GLFW_KEY_LAST; ++i) {
             const io::key key = glfw_to_iris(i);
-            i32 state = glfwGetKey(reinterpret_cast<GLFWwindow*>(this->handle), i);
+            i32 state = glfwGetKey(reinterpret_cast<GLFWwindow*>(handle), i);
             size_t idx = static_cast<u32>(key);
             if (state == GLFW_PRESS) {
-                this->keys[idx].make_down();
+                keys[idx].make_down();
             } else if (state == GLFW_RELEASE) {
-                this->keys[idx].make_released();
+                keys[idx].make_released();
             }
         }
     }
 
     io::key_state window::key_state(io::key key) const noexcept {
-        return this->keys[static_cast<u32>(key)];
+        return keys[static_cast<u32>(key)];
     }
 
     window::window() noexcept {
-        this->create("Iris — Unnamed Window", { 800, 600 });
+        create("Iris — Unnamed Window", { 800, 600 });
     }
 
     window::window(const std::string &title, glm::ivec2 sz, const struct config &config) noexcept {
         this->config = config;
-        this->create(title, sz);
+        create(title, sz);
     }
 
     window::~window() {
         glfwMakeContextCurrent(nullptr);
-        glfwDestroyWindow(reinterpret_cast<GLFWwindow*>(this->handle));
+        glfwDestroyWindow(reinterpret_cast<GLFWwindow*>(handle));
         glfw_terminate();
     }
 }
