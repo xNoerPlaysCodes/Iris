@@ -1,4 +1,4 @@
-name: Compile — Android (Clang, Multiarch)
+name: Compile — Android (Clang)
 
 on:
   push:
@@ -31,6 +31,7 @@ jobs:
           -DCMAKE_BUILD_TYPE=Release
           -DIRIS_WINDOW_BACKEND=ANativeWindow
           -DIRIS_RENDERER_BACKEND=OpenGL
+          -DCMAKE_CXX_MODULE_STD=OFF
 
       - name: Build
         run: cmake --build build --parallel
