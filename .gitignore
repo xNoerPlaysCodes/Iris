@@ -3,7 +3,7 @@ build/*
 bin/*
 !bin/resources
 src/include/resources/*
-!src/include/resources/default_font.ttf.h
+!src/include/resources/default_font.ttf.resource
 native_test_dir/*
 configure_cmake_*
 .DS_Store

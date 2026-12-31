@@ -29,7 +29,7 @@
 #include "resources/text_vert.glsl.h"
 #include "resources/text_frag.glsl.h"
 
-#include "resources/default_font.ttf.h"
+#include "resources/default_font.ttf.resource"
 #include "utilities.hpp"
 
 namespace iris {
