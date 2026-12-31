@@ -85,7 +85,7 @@ elseif(${CMAKE_SYSTEM_NAME} MATCHES "Android")
         message(FATAL_ERROR "Unrecognized ANDROID_NDK path, set with -DANDROID_NDK")
     endif()
     set(NATIVE_SOURCE android.cpp)
-    set(NATIVE_LINKED_LIBS android GLESv3 log egl)
+    set(NATIVE_LINKED_LIBS android GLESv3 log EGL)
     set(NATIVE_PUBLIC_INCLUDES ${ANDROID_NDK}/sources/android/native_app_glue)
 
     SetBinaryOutputDirectory(android)
