@@ -16,6 +16,7 @@
 #include <assert.hpp>
 #include <string>
 #include <type_traits>
+#include <cstring>
 #include "lib/stb_truetype.h"
 #include "state.hpp"
 
