@@ -157,24 +157,24 @@ namespace iris::gl {
         spdlog::info("OpenGL initialized on \"{}\"", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
         spdlog::debug("GL_MAX_TEXTURE_IMAGE_UNITS: {} (hardware {})", g_state.gl_state.max_texture_units, units);
 
-        if constexpr (platform::desktop) {
-            i32 flags;
-            glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+#ifdef Iris_Platform_Desktop
+        i32 flags;
+        glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
 
-            if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
-                glEnable(GL_DEBUG_OUTPUT);
-                glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-                glDebugMessageControl(
-                    GL_DONT_CARE,  // source
-                    GL_DONT_CARE,  // type
-                    GL_DEBUG_SEVERITY_LOW,  // severity to filter
-                    0,             // count of ids to filter
-                    nullptr,       // ids array
-                    GL_TRUE       // GL_TRUE to enable, GL_FALSE to disable
-                );
-                glDebugMessageCallback(callback::gl_debug, nullptr);
-            }
+        if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
+            glEnable(GL_DEBUG_OUTPUT);
+            glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+            glDebugMessageControl(
+                GL_DONT_CARE,  // source
+                GL_DONT_CARE,  // type
+                GL_DEBUG_SEVERITY_LOW,  // severity to filter
+                0,             // count of ids to filter
+                nullptr,       // ids array
+                GL_TRUE       // GL_TRUE to enable, GL_FALSE to disable
+            );
+            glDebugMessageCallback(callback::gl_debug, nullptr);
         }
+#endif
     }
 
     void check_error(i32 n) noexcept {

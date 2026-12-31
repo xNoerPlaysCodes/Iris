@@ -6,6 +6,8 @@ Cross-platform OpenGL/ES Game Engine with a wide variety of supported platforms.
 
 [![macOS — Apple Clang](https://github.com/xNoerPlaysCodes/Iris/actions/workflows/macos_apple_clang.yml/badge.svg)](https://github.com/xNoerPlaysCodes/Iris/actions/workflows/macos_apple_clang.yml)
 
+[![Android — Clang, Multiarch](https://github.com/xNoerPlaysCodes/Iris/actions/workflows/android_clang_multiarch/badge.svg)](https://github.com/xNoerPlaysCodes/Iris/actions/workflows/android_clang_multiarch.yml)
+
 ## "IrisNative" Architecture
 Platform-specific code is separated into IrisNative implementations, these are single-file C++ implementations of a single native.hpp header, platforms have to implement every single function, be it a no-op if not applicable.
 

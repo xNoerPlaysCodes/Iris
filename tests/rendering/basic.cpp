@@ -16,7 +16,11 @@ void iris_main(const iris_main_arguments &args) {
     iris::renderer renderer(window);
     iris::asset_manager am;
 
-    am.load_image(args.root / "bin" / "resources" / "sample.jpeg", "sample");
+    std::filesystem::path root = args.root;
+    if constexpr (iris::platform::desktop) {
+        root = root / "bin";
+    }
+    am.load_image(root / "resources" / "sample.jpeg", "sample");
     auto sample = am.image("sample");
 
     if (!sample.has_value()) {
@@ -35,7 +39,6 @@ void iris_main(const iris_main_arguments &args) {
         dt = std::min(dt, 0.1);
 
         if (!window.visible_surface()) {
-            std::cout << "Not visible\n";
             window.poll_events(); // Bro you forgor this :skull:
             std::this_thread::sleep_for(std::chrono::milliseconds(16));
             continue;

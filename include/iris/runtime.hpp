@@ -144,6 +144,6 @@ void iris_main(const iris_main_arguments &args);
     namespace iris::detail { void android_setup(android_app *app) noexcept; } \
     extern "C" void android_main(android_app *app) { \
         iris::detail::android_setup(app); \
-        iris::detail::pre_main();
+        iris::detail::pre_main(); \
     }
 #endif

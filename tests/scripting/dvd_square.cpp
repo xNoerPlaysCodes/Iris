@@ -5,6 +5,7 @@
 #include "iris/graphics/windowing.hpp"
 #include "iris/scripting.hpp"
 #include <iris/runtime.hpp>
+#include <iris/platform_macros.hpp>
 
 glm::f64vec2 get_position(glm::f64vec2 viewport_size) noexcept {
     auto rets = iris::script::run(fmt::format("get_position({}, {})", viewport_size.x, viewport_size.y));
@@ -34,7 +35,11 @@ void iris_main(const iris_main_arguments &args) {
     iris::window window = { "Iris — Scripting DVD Square Test", { 800, 600 } };
     iris::renderer renderer(window);
     iris::asset_manager am;
-    am.load_image(args.root / "bin" / "resources" / "dvd.png", "dvdlogo");
+    std::filesystem::path root = args.root;
+    if constexpr (iris::platform::desktop) {
+        root = root / "bin";
+    }
+    am.load_image(root / "resources" / "dvd.png", "dvdlogo");
     if (!am.image("dvdlogo")) {
         iris::crash("Failed to load image");
     }

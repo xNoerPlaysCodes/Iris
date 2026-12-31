@@ -44,8 +44,8 @@ namespace {
 
 namespace iris {
     void window::create(const std::string &, glm::ivec2) noexcept {
-        this->config.gles = true;
-        this->handle = new anw_handle();
+        config.gles = true;
+        handle = new anw_handle();
         ANativeWindow *window = g_android_app->window;
         EGLDisplay display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
         if (!eglInitialize(display, nullptr, nullptr)) {
@@ -100,7 +100,7 @@ namespace iris {
 
         g_android_app->userData = this;
 
-        anw_handle *hdl = reinterpret_cast<anw_handle*>(this->handle);
+        anw_handle *hdl = reinterpret_cast<anw_handle*>(handle);
         hdl->display = display;
         hdl->config = config;
         hdl->window = window;
@@ -168,41 +168,41 @@ namespace iris {
             }
         };
 
-        this->make_gl_context_current();
+        make_gl_context_current();
     }
 
     void window::make_gl_context_current() const noexcept {
-        anw_handle *hdl = reinterpret_cast<anw_handle*>(this->handle);
+        anw_handle *hdl = reinterpret_cast<anw_handle*>(handle);
         eglMakeCurrent(hdl->display, hdl->surface, hdl->surface, hdl->context);
     }
 
     window::window() noexcept {
-        this->create("Iris — Unnamed Window", { 800, 600 });
+        create("Iris — Unnamed Window", { 800, 600 });
     }
 
     window::window(const std::string &title, glm::ivec2 size, const struct config &config) noexcept {
-        this->create(title, size);
+        create(title, size);
     }
 
     io::key_state window::key_state(io::key key) const noexcept {
-        return this->keys[static_cast<u32>(key)];
+        return keys[static_cast<u32>(key)];
     }
 
     std::unordered_map<i32, glm::vec2> window::touch_points() noexcept {
-        return reinterpret_cast<anw_handle*>(this->handle)->touch_points;
+        return reinterpret_cast<anw_handle*>(handle)->touch_points;
     }
 
     void window::swap_buffers() const noexcept {
-        anw_handle *hdl = reinterpret_cast<anw_handle*>(this->handle);
+        anw_handle *hdl = reinterpret_cast<anw_handle*>(handle);
         eglSwapBuffers(hdl->display, hdl->surface);
     }
 
     bool window::running() const noexcept {
-        return reinterpret_cast<anw_handle*>(this->handle)->running;
+        return reinterpret_cast<anw_handle*>(handle)->running;
     }
 
     bool window::visible_surface() const noexcept {
-        anw_handle *hdl = reinterpret_cast<anw_handle*>(this->handle);
+        anw_handle *hdl = reinterpret_cast<anw_handle*>(handle);
         i32 width, height;
         eglQuerySurface(hdl->display, hdl->surface, EGL_WIDTH, &width);
 
@@ -217,7 +217,7 @@ namespace iris {
     }
 
     void window::poll_events() noexcept {
-        anw_handle *hdl = reinterpret_cast<anw_handle*>(this->handle);
+        anw_handle *hdl = reinterpret_cast<anw_handle*>(handle);
 
         if (g_android_app != nullptr) {
             int events;
@@ -232,24 +232,39 @@ namespace iris {
         }
 
         if (hdl->touch_points.size() > 0) {
-            this->keys[static_cast<u32>(io::key::finger)].make_down();
+            keys[static_cast<u32>(io::key::finger)].make_down();
         } else {
-            this->keys[static_cast<u32>(io::key::finger)].make_released();
+            keys[static_cast<u32>(io::key::finger)].make_released();
         }
     }
 
     glm::ivec2 window::framebuffer_size() const noexcept {
-        anw_handle *hdl = reinterpret_cast<anw_handle*>(this->handle);
+        anw_handle *hdl = reinterpret_cast<anw_handle*>(handle);
         i32 width, height;
         eglQuerySurface(hdl->display, hdl->surface, EGL_WIDTH, &width);
         eglQuerySurface(hdl->display, hdl->surface, EGL_HEIGHT, &height);
 
         return { width, height };
     }
+        
+    glm::ivec2 window::size() const noexcept {
+        // TODO: Unscaled window size?
+        return framebuffer_size();
+    }
+
+    glm::vec2 window::cursor_pos() const noexcept {
+        iris::error(error_code::unimplemented);
+        return {};
+    }
+
+    glm::vec2 window::scaling() const noexcept {
+        // TODO: Scaling?
+        return { 1, 1 };
+    }
 
     window::~window() {
-        delete reinterpret_cast<anw_handle*>(this->handle);
+        delete reinterpret_cast<anw_handle*>(handle);
     }
 }
 
-// set this->config.gles = true PLEASE
+// set config.gles = true PLEASE

@@ -350,7 +350,13 @@ namespace iris {
                 quad_obj.shader.update_uniforms();
             }
         }
-        glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr, quad_instances.size());
+        glDrawElementsInstanced(
+            GL_TRIANGLES,
+            6,
+            GL_UNSIGNED_INT,
+            nullptr,
+            static_cast<u32>(quad_instances.size())
+        );
     }
 
     void renderer::clear(rgba_color color) noexcept {

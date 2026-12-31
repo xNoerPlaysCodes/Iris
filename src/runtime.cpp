@@ -11,6 +11,7 @@
 #include <string>
 #include <state.hpp>
 #include <assert.hpp>
+#include <fstream> // DO NOT REMOVE THIS
 #include <nutils/types.hpp>
 
 namespace {
@@ -156,6 +157,7 @@ namespace iris {
 }
 
 #ifdef Iris_Platform_Android
+#include <sys/stat.h>
 extern android_app *g_android_app;
 
 namespace iris::detail {
@@ -189,6 +191,8 @@ namespace iris::detail {
             std::ofstream f(dst_path, std::ios::binary); 
             f.write((char*)buf.data(), size); 
         }
+
+        // User code
         iris::detail::pre_main();
         char *args[] = { (char*) "program", nullptr };
         iris::detail::init_set_arguments(0, args);
