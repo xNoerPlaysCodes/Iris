@@ -4,6 +4,7 @@
 #include <nutils/types.hpp>
 
 namespace iris::io {
+    /// @brief A representation of keyboard keys, and finger for mobile devices
     enum class key : u32 {
         none = 0,
 
@@ -110,6 +111,7 @@ namespace iris::io {
     constexpr size_t keys = static_cast<u32>(key::finger) + 1;
     static_assert(keys == 121);
 
+    /// @brief Key State
     struct key_state {
         bool now = false;
         bool previous = false;

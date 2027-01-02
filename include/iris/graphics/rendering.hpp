@@ -32,7 +32,10 @@ namespace iris {
             ~config() noexcept {}
         };
 
+        /// @brief Filter Mode for Nearest Neighbour
         static constexpr u32 filter_nearest_neighbour = 0x1;
+
+        /// @brief Filter Mode for Linear Interpolation
         static constexpr u32 filter_linear = 0x2;
     private:
         struct drawcall;
@@ -40,15 +43,15 @@ namespace iris {
         constexpr static f32 max_z_order = 1024.f;
 
         std::vector<drawcall> drawcalls;
-        config config;
         const window &window;
+        config config;
         glm::vec2 viewport_size_;
         glm::vec2 viewport_offset_ = { 0, 0 };
-        f32 z_order = max_z_order;
         std::chrono::time_point<std::chrono::steady_clock> frame_start;
-        pimpl *impl = nullptr;
-        bool begin_frame_called = false;
         f64 slept_frame_time = 0.f;
+        pimpl *impl = nullptr;
+        f32 z_order = max_z_order;
+        bool begin_frame_called = false;
 
         void pre_draw_check() const noexcept;
         void flush_drawcalls() noexcept;
@@ -92,8 +95,7 @@ namespace iris {
         /// @brief Unload a texture
         void unload_texture(texture &texture) const noexcept;
 
-        void debug() noexcept;
-
+        /// @brief Create a renderer pertaining to a specific window and a default config
         renderer(const class window &window, struct config cfg = {}) noexcept;
 
         ~renderer();

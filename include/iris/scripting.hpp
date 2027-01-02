@@ -7,6 +7,7 @@
 #include <vector>
 
 namespace iris::script {
+    /// @brief An owning handle over a scripting context
     struct context;
 
     /// @brief Set active context
@@ -38,6 +39,8 @@ namespace iris::script {
     /// @param ctx Non-null
     void free_context(context *&ctx) noexcept;
     
+    /// @brief An owning view over a scripting context
+    /// @note Scoped
     struct scoped_context {
     private:
         context *ctx = nullptr;

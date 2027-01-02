@@ -10,6 +10,7 @@ namespace iris {
         friend class renderer;
     public:
         struct config {
+            /// @brief Vertical Sync
             bool vsync : 1;
             /// @brief OpenGL ES mode
             /// @note Does not actually create an OpenGL ES window
@@ -18,7 +19,9 @@ namespace iris {
             ///       so it can work across a variety of OpenGL ES devices
             ///       and disables Desktop-OpenGL only features.
             bool gles : 1;
-            u32 msaa_samples : 4; // upto 15 but 2,4,8 only
+            /// @brief MultiSample AntiAliasing
+            /// @note Only values of 0, 2, 4 or 8 are allowed
+            u32 msaa_samples : 4;
 
             config() noexcept 
                 : vsync(false)
@@ -68,7 +71,10 @@ namespace iris {
         /// @brief Query window scaling
         [[nodiscard]] glm::vec2 scaling() const noexcept;
 
+        /// @brief Create a window with sensible defaults
         window() noexcept;
+
+        /// @brief Create a window with a given title, size, and default config
         window(const std::string &title, glm::ivec2 size, const struct config &config = {}) noexcept;
 
         ~window();

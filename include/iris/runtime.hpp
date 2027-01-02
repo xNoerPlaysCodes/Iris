@@ -63,6 +63,7 @@ namespace iris {
 
 #define X(name) name,
 
+    /// @brief Iris Error Codes Enum
     enum class error_code : u32 {
         null = 0,
         Iris_Error_Codes
@@ -116,6 +117,7 @@ namespace iris {
     /// @note Untested!
     void deinit() noexcept;
 
+    /// @brief Internal namespace
     namespace detail {
         void pre_main() noexcept;
         void init_set_arguments(int argc, char **argv) noexcept;
@@ -124,6 +126,7 @@ namespace iris {
 
 struct iris_main_arguments {
     /// @brief The working directory
+    /// @note Android assets are accessed by resources/...
     std::filesystem::path root;
 };
 
