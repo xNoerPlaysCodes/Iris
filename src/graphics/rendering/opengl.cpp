@@ -378,12 +378,6 @@ namespace iris {
         draw_text(pos, fmt::format("FPS: {}", static_cast<u64>(std::round(1.f / slept_frame_time))), impl->default_font, 24);
     }
 
-#ifdef Iris_Debug
-    void renderer::debug() noexcept {
-        pre_draw_check();
-    }
-#endif
-
     texture renderer::load_texture(const image &image, u32 filter) const noexcept {
         texture tx = texture::invalid;
         bool gray = image.channels == 1;
